@@ -30,7 +30,6 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
-import { APP_NAME, ROUTES, appUrl } from '@/constants'
 import {
   MARKET_REFERENCE_TEXT,
   PLANS,
@@ -44,11 +43,12 @@ import { AppTourVideo } from './app-tour-video'
 import { BeadLine, BrandMark, LeafSprig } from './brand'
 import { BrowserFrame, PhoneFrame, ThemedShot } from './frames'
 import { RevealOnScroll } from './reveal'
+import { LOGIN_URL, SIGNUP_URL, SiteFooter, SiteHeader } from './site-chrome'
 import { StoreBadges } from './store-badges'
 
 // A landing roda no domínio raiz; entrar e criar conta acontecem no app (app.<domínio>)
-const LOGIN = appUrl(ROUTES.LOGIN)
-const SIGNUP = appUrl(ROUTES.REGISTER_ADMIN)
+const LOGIN = LOGIN_URL
+const SIGNUP = SIGNUP_URL
 
 /** Endereço mostrado na moldura do site público (cada casa escolhe o seu). */
 const SITE_HOST_EXAMPLE = 'casadeaxeexemplo.sagradagestao.com.br'
@@ -316,12 +316,6 @@ const FAQ: { q: string; a: string }[] = [
   },
 ]
 
-const NAV = [
-  { href: '#funcionalidades', label: 'Funcionalidades' },
-  { href: '#site-da-casa', label: 'Site da casa' },
-  { href: '#planos', label: 'Planos' },
-  { href: '#duvidas', label: 'Dúvidas' },
-]
 
 /* ---------------------------------------------------------------- página */
 
@@ -337,35 +331,7 @@ export function LandingPage({ fontClassName }: { fontClassName?: string }) {
       </a>
 
       {/* ------------------------------------------------ cabeçalho */}
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[#121335]/85 text-white backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link
-            href={ROUTES.HOME}
-            className="flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-          >
-            <BrandMark className="size-9" tone="gold" />
-            <span className="text-base font-semibold tracking-tight">{APP_NAME}</span>
-          </Link>
-          <nav aria-label="Seções da página" className="hidden items-center gap-7 text-sm text-white/75 md:flex">
-            {NAV.map((item) => (
-              <a key={item.href} href={item.href} className="transition hover:text-white">
-                {item.label}
-              </a>
-            ))}
-          </nav>
-          <div className="flex items-center gap-2">
-            <Link href={LOGIN} className="rounded-full px-3 py-2 text-sm font-medium text-white/90 hover:bg-white/10 hover:text-white">
-              Entrar
-            </Link>
-            <Link
-              href={SIGNUP}
-              className="hidden rounded-full bg-sg-gold px-4 py-2 text-sm font-semibold text-[#1b1c45] transition hover:bg-[#ecc677] sm:inline-flex"
-            >
-              Criar conta da casa
-            </Link>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main id="conteudo">
         {/* ------------------------------------------------ hero */}
@@ -864,46 +830,7 @@ export function LandingPage({ fontClassName }: { fontClassName?: string }) {
       </main>
 
       {/* ------------------------------------------------ rodapé */}
-      <footer className="border-t border-sg-line px-4 py-10 sm:px-6">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2.5">
-            <BrandMark className="size-8" />
-            <div>
-              <p className="text-sm font-semibold">{APP_NAME}</p>
-              <p className="text-xs text-sg-muted">Gestão para terreiros e casas de axé</p>
-            </div>
-          </div>
-          <nav aria-label="Rodapé" className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-sg-muted">
-            {NAV.map((item) => (
-              <a key={item.href} href={item.href} className="hover:text-sg-fg">
-                {item.label}
-              </a>
-            ))}
-            <Link href={LOGIN} className="hover:text-sg-fg">
-              Entrar
-            </Link>
-            <Link href={SIGNUP} className="hover:text-sg-fg">
-              Criar conta da casa
-            </Link>
-            <Link href={ROUTES.PRIVACY} className="hover:text-sg-fg">
-              Privacidade
-            </Link>
-            <Link href={ROUTES.TERMS} className="hover:text-sg-fg">
-              Termos
-            </Link>
-            <Link href={ROUTES.DELETE_ACCOUNT_INFO} className="hover:text-sg-fg">
-              Excluir conta
-            </Link>
-          </nav>
-        </div>
-        <div className="mx-auto mt-8 flex max-w-6xl flex-col items-center gap-3 sm:flex-row sm:gap-5">
-          <p className="text-sm text-sg-muted">Baixe o app para iPhone e Android:</p>
-          <StoreBadges size="sm" />
-        </div>
-        <p className="mx-auto mt-8 max-w-6xl text-xs text-sg-muted">
-          © {new Date().getFullYear()} {APP_NAME}. Uma ferramenta de administração: cada casa conduz o sagrado do seu jeito.
-        </p>
-      </footer>
+      <SiteFooter />
     </div>
   )
 }

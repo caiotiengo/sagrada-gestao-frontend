@@ -15,7 +15,8 @@ export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname()
   // A landing (/) é pública e renderiza no servidor (SEO); ela mesma cuida de
   // mandar quem já está logado para a área certa, sem esperar o hydrate.
-  const isLanding = pathname === ROUTES.HOME
+  // Os tutoriais também são públicos e não dependem de sessão.
+  const isLanding = pathname === ROUTES.HOME || pathname === ROUTES.TUTORIALS || pathname.startsWith(`${ROUTES.TUTORIALS}/`)
 
   useEffect(() => {
     const unsubscribe = hydrate()

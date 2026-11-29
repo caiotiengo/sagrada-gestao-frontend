@@ -9,7 +9,7 @@ o que fazer com base nele. As regras ficam em `src/lib/domain-routing.ts`.
 
 | Host | Comportamento |
 | --- | --- |
-| `sagradagestao.com.br` | Serve `/` (landing), `/privacidade`, `/termos`, `/excluir-conta`, `robots.txt`, `sitemap.xml`, `/.well-known/*` e os arquivos estáticos (og image, selos, `/media`, ícones). **Qualquer outra rota** → `308` para `https://app.sagradagestao.com.br` com o mesmo path e query (login, cadastro, admin, membro, convite `/c/...`, etc.). |
+| `sagradagestao.com.br` | Serve `/` (landing), `/tutoriais` e `/tutoriais/*` (páginas e arquivos de `public/tutoriais/`), `/privacidade`, `/termos`, `/excluir-conta`, `robots.txt`, `sitemap.xml`, `/.well-known/*` e os arquivos estáticos (og image, selos, `/media`, ícones). **Qualquer outra rota** → `308` para `https://app.sagradagestao.com.br` com o mesmo path e query (login, cadastro, admin, membro, convite `/c/...`, etc.). |
 | `www.sagradagestao.com.br` | `308` para `https://sagradagestao.com.br` com o mesmo path e query. |
 | `app.sagradagestao.com.br` | O sistema. `/` → `307` para `/login` (o login manda quem já está logado para a área dele). Páginas legais e `/.well-known/*` funcionam aqui (é o domínio dos universal links e dos links do app e do Stripe). Rotas do sistema saem com `X-Robots-Tag: noindex, nofollow`. |
 | `<casa>.sagradagestao.com.br` | Site público da casa (rewrite para `/site/<casa>`), indexável. `robots.txt` e `/.well-known/*` não são reescritos. |
@@ -18,7 +18,7 @@ o que fazer com base nele. As regras ficam em `src/lib/domain-routing.ts`.
 | Outros hosts (URL do Cloud Run, `*.web.app`) | Como antes, tudo liberado, mas com `noindex` e `robots.txt` bloqueando. |
 
 SEO: a landing e as páginas legais têm canônico e OpenGraph em `https://sagradagestao.com.br`
-(mesmo quando abertas no `app`). `sitemap.xml` só existe no raiz (landing + legais).
+(mesmo quando abertas no `app`). `sitemap.xml` só existe no raiz (landing, tutoriais e legais).
 
 Os botões "Entrar" e "Criar conta" da landing e das páginas legais apontam para
 `NEXT_PUBLIC_APP_URL` (URL absoluta do app).

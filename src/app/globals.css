@@ -448,3 +448,15 @@ html[data-sg-authed] .landing {
 html[data-sg-authed] .landing-gate {
   display: flex;
 }
+/* Tutoriais: usam os tokens da landing, mas não dependem de sessão */
+html[data-sg-authed] .landing.tutorials {
+  display: block;
+}
+/*
+  Tutoriais: Celular x Computador. O <html> recebe data-tut-platform antes da
+  pintura (script inline da página) e o CSS mostra só o painel escolhido.
+*/
+html:not([data-tut-platform='web']) [data-tut-panel='web'],
+html[data-tut-platform='web'] [data-tut-panel='app'] {
+  display: none;
+}

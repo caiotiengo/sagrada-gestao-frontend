@@ -16,7 +16,7 @@ const route = (host: string, path: string, config = PROD) => {
 describe('domínio raiz', () => {
   const host = 'sagradagestao.com.br'
 
-  for (const path of ['/', '/privacidade', '/termos', '/excluir-conta', '/termos/']) {
+  for (const path of ['/', '/privacidade', '/termos', '/excluir-conta', '/termos/', '/tutoriais', '/tutoriais/', '/tutoriais/chave-pix']) {
     it(`serve ${path}`, () => assert.deepEqual(route(host, path), { type: 'next', kind: 'root', noindex: false }))
   }
 
@@ -24,6 +24,8 @@ describe('domínio raiz', () => {
     '/og-landing.png',
     '/badges/app-store-pt-br.svg',
     '/media/app-tour.mp4',
+    '/tutoriais/chave-pix/web/01.webp',
+    '/tutoriais/chave-pix/app.mp4',
     '/icon.svg',
     '/favicon.ico',
     '/robots.txt',
@@ -47,6 +49,7 @@ describe('domínio raiz', () => {
     '/c/casa/admin/convite?token=t',
     '/site/casa',
     '/privacidade-extra',
+    '/tutoriais-extra',
   ]) {
     it(`manda ${path} para o app com 308, mesmo path e query`, () => {
       assert.deepEqual(route(host, path), {
@@ -193,5 +196,10 @@ describe('robots.txt e sitemap.xml', () => {
     }
     assert.equal(sitemapXml('app.sagradagestao.com.br', PROD), null)
     assert.equal(sitemapXml('casa.sagradagestao.com.br', PROD), null)
+  })
+  it('sitemap inclui /tutoriais e as páginas extras', () => {
+    const xml = sitemapXml('sagradagestao.com.br', PROD, ['/tutoriais/chave-pix'])!
+    assert.ok(xml.includes('<loc>https://sagradagestao.com.br/tutoriais</loc>'))
+    assert.ok(xml.includes('<loc>https://sagradagestao.com.br/tutoriais/chave-pix</loc>'))
   })
 })

@@ -19,6 +19,8 @@ const CASES = [
   [ROOT, '/', 200, null, { bodyIncludes: 'og-landing.png', noRobotsTag: true }],
   [ROOT, '/privacidade', 200, null, { bodyIncludes: `https://${ROOT}/privacidade` }],
   [ROOT, '/termos', 200],
+  [ROOT, '/tutoriais', 200, null, { bodyIncludes: `https://${ROOT}/tutoriais` }],
+  [ROOT, '/tutoriais/slug-que-nao-existe', 404],
   [ROOT, '/excluir-conta', 200],
   [ROOT, '/og-landing.png', 200],
   [ROOT, '/badges/app-store-pt-br.svg', 200],

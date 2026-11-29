@@ -26,6 +26,8 @@ export const ROUTES = {
   LOGIN: '/login',
   FORGOT_PASSWORD: '/esqueci-senha',
   REGISTER_ADMIN: '/cadastro',
+  TUTORIALS: '/tutoriais',
+  TUTORIAL: (slug: string) => `/tutoriais/${slug}`,
   PRIVACY: '/privacidade',
   TERMS: '/termos',
   DELETE_ACCOUNT_INFO: '/excluir-conta',

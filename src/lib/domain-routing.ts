@@ -4,7 +4,7 @@
 //
 // Um único deploy atende todos os domínios:
 //
-//   sagradagestao.com.br          landing de vendas + páginas legais + assets
+//   sagradagestao.com.br          landing de vendas + tutoriais + páginas legais + assets
 //   www.sagradagestao.com.br      308 para o domínio raiz (mesmo path)
 //   app.sagradagestao.com.br      o sistema; "/" vai para o login
 //   <casa>.sagradagestao.com.br   site público da casa (rewrite para /site/<casa>)
@@ -65,7 +65,10 @@ export const RESERVED_SUBDOMAINS: ReadonlySet<string> = new Set([
 ])
 
 /** Páginas que o domínio raiz serve (fora isso, vai tudo para o app). */
-export const ROOT_PAGES: ReadonlySet<string> = new Set(['/', '/privacidade', '/termos', '/excluir-conta'])
+export const ROOT_PAGES: ReadonlySet<string> = new Set(['/', '/tutoriais', '/privacidade', '/termos', '/excluir-conta'])
+
+/** Prefixos que o domínio raiz serve inteiros: /tutoriais/<slug> e os arquivos em public/tutoriais/. */
+const ROOT_PAGE_PREFIXES = ['/tutoriais/']
 
 /** Páginas legais: indexáveis e acessíveis também no app (links do app mobile e do Stripe). */
 export const LEGAL_PAGES: ReadonlySet<string> = new Set(['/privacidade', '/termos', '/excluir-conta'])
@@ -104,7 +107,12 @@ function isPassthrough(pathname: string): boolean {
 
 function isRootPath(pathname: string): boolean {
   const p = stripTrailingSlash(pathname)
-  return ROOT_PAGES.has(p) || ROOT_ASSET_FILES.has(p) || ROOT_ASSET_PREFIXES.some((prefix) => p.startsWith(prefix))
+  return (
+    ROOT_PAGES.has(p) ||
+    ROOT_ASSET_FILES.has(p) ||
+    ROOT_ASSET_PREFIXES.some((prefix) => p.startsWith(prefix)) ||
+    ROOT_PAGE_PREFIXES.some((prefix) => p.startsWith(prefix))
+  )
 }
 
 export function isLegalPath(pathname: string): boolean {
@@ -211,7 +219,7 @@ export function requestHost(headers: { get(name: string): string | null }): stri
 }
 
 /** Páginas do sitemap do domínio raiz. */
-export const SITEMAP_PATHS: readonly string[] = ['/', '/privacidade', '/termos', '/excluir-conta']
+export const SITEMAP_PATHS: readonly string[] = ['/', '/tutoriais', '/privacidade', '/termos', '/excluir-conta']
 
 /** Conteúdo do robots.txt por host (null = 404). */
 export function robotsTxt(rawHost: string, config: DomainConfig): string | null {
@@ -235,13 +243,22 @@ export function robotsTxt(rawHost: string, config: DomainConfig): string | null 
 }
 
 /** sitemap.xml: só no domínio raiz (e em localhost, para conferir). */
-export function sitemapXml(rawHost: string, config: DomainConfig): string | null {
+/** Frequência e prioridade de cada página no sitemap. */
+function sitemapHints(p: string): { changefreq: string; priority: string } {
+  if (p === '/') return { changefreq: 'weekly', priority: '1.0' }
+  if (p === '/tutoriais' || p.startsWith('/tutoriais/')) return { changefreq: 'monthly', priority: p === '/tutoriais' ? '0.7' : '0.6' }
+  return { changefreq: 'yearly', priority: '0.3' }
+}
+
+/** `extraPaths`: páginas geradas a partir de conteúdo (ex.: /tutoriais/<slug>). */
+export function sitemapXml(rawHost: string, config: DomainConfig, extraPaths: readonly string[] = []): string | null {
   const { kind } = classifyHost(rawHost, config)
   const hostname = normalizeHost(rawHost)
   if (kind !== 'root' && !(kind === 'local' && isLocalHostname(hostname))) return null
   const origin = siteOrigin(config)
-  const urls = SITEMAP_PATHS.map(
-    (p) => `  <url><loc>${origin}${p === '/' ? '/' : p}</loc><changefreq>${p === '/' ? 'weekly' : 'yearly'}</changefreq><priority>${p === '/' ? '1.0' : '0.3'}</priority></url>`,
-  ).join('\n')
+  const urls = [...SITEMAP_PATHS, ...extraPaths].map((p) => {
+    const { changefreq, priority } = sitemapHints(p)
+    return `  <url><loc>${origin}${p === '/' ? '/' : p}</loc><changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`
+  }).join('\n')
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
 }
