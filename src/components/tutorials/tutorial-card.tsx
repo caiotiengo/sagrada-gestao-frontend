@@ -4,12 +4,15 @@ import { ArrowRight, Monitor, PlayCircle, Smartphone } from 'lucide-react'
 
 import { ROUTES } from '@/constants'
 import { PLATFORM_LABELS, tutorialPlatforms } from '@/constants/tutorial-helpers'
-import type { Tutorial } from '@/constants/tutorials'
+import type { Tutorial, TutorialStep } from '@/constants/tutorials'
 import { cn } from '@/lib/utils'
 
 function Thumb({ t }: { t: Tutorial }) {
-  const web = t.platforms.web?.steps[0]?.image
-  const app = t.platforms.app?.steps[0]?.image
+  // Tela da ação principal (penúltimo passo): o 1º passo costuma ser o mesmo painel em vários tutoriais.
+  const key = (steps?: TutorialStep[]) => steps?.[Math.max(0, steps.length - 2)]?.image
+  const app = key(t.platforms.app?.steps)
+  // Com captura do app, o card mostra o celular (cada tutorial fica diferente); senão, o computador.
+  const web = app ? undefined : key(t.platforms.web?.steps)
   return (
     <div className="relative aspect-[16/10] overflow-hidden rounded-t-3xl border-b border-sg-line bg-sg-alt" aria-hidden="true">
       <div className="landing-dots pointer-events-none absolute inset-0" />
