@@ -16,7 +16,7 @@ const route = (host: string, path: string, config = PROD) => {
 describe('domínio raiz', () => {
   const host = 'sagradagestao.com.br'
 
-  for (const path of ['/', '/privacidade', '/termos', '/excluir-conta', '/termos/', '/tutoriais', '/tutoriais/', '/tutoriais/chave-pix']) {
+  for (const path of ['/', '/privacidade', '/termos', '/excluir-conta', '/termos/', '/tutoriais', '/tutoriais/', '/tutoriais/chave-pix', '/baixar']) {
     it(`serve ${path}`, () => assert.deepEqual(route(host, path), { type: 'next', kind: 'root', noindex: false }))
   }
 

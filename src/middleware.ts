@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 
+import { APP_STORE_URL, PLAY_STORE_URL } from '@/constants/stores'
 import { DOMAIN_CONFIG, requestHost, routeRequest } from '@/lib/domain-routing'
+import { storeForUserAgent } from '@/lib/store-redirect'
 
 const NOINDEX = 'noindex, nofollow'
 
@@ -10,6 +12,13 @@ export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl
 
   const decision = routeRequest({ host, pathname, search }, DOMAIN_CONFIG)
+
+  // /baixar: celular vai direto para a loja (307 no servidor, sem esperar a página).
+  // Computador segue para a página com os dois selos.
+  if (decision.type === 'next' && (pathname === '/baixar' || pathname === '/baixar/')) {
+    const store = storeForUserAgent(request.headers.get('user-agent') ?? '')
+    if (store) return NextResponse.redirect(store === 'ios' ? APP_STORE_URL : PLAY_STORE_URL, 307)
+  }
 
   switch (decision.type) {
     case 'redirect':

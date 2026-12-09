@@ -65,7 +65,7 @@ export const RESERVED_SUBDOMAINS: ReadonlySet<string> = new Set([
 ])
 
 /** Páginas que o domínio raiz serve (fora isso, vai tudo para o app). */
-export const ROOT_PAGES: ReadonlySet<string> = new Set(['/', '/tutoriais', '/privacidade', '/termos', '/excluir-conta'])
+export const ROOT_PAGES: ReadonlySet<string> = new Set(['/', '/tutoriais', '/privacidade', '/termos', '/excluir-conta', '/baixar'])
 
 /** Prefixos que o domínio raiz serve inteiros: /tutoriais/<slug> e os arquivos em public/tutoriais/. */
 const ROOT_PAGE_PREFIXES = ['/tutoriais/']
