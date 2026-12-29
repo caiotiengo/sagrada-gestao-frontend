@@ -6,6 +6,7 @@ import {
 } from 'firebase/functions'
 import { API_MODE, apiUrl, functions, auth } from './firebase'
 import { trackError } from './analytics'
+import { withRequestKey } from './request-key'
 
 /** Único ponto do site que escolhe o endereço da chamada (ver api-url.ts). */
 function callableFor<TRequest, TResponse>(name: string): HttpsCallable<TRequest, TResponse> {
@@ -46,10 +47,10 @@ export async function callFunction<TRequest, TResponse>(
 ): Promise<TResponse> {
   try {
     const fn = callableFor<TRequest, { success: true; data: TResponse }>(name)
-    const result = await withTokenRefresh(async () => {
-      const r: HttpsCallableResult<{ success: true; data: TResponse }> = await fn(data)
+    const result = await withRequestKey(name, data, (payload) => withTokenRefresh(async () => {
+      const r: HttpsCallableResult<{ success: true; data: TResponse }> = await fn(payload)
       return r
-    })
+    }))
     return result.data.data
   } catch (error: unknown) {
     const message = (error as { message?: string })?.message || 'Unknown error'
