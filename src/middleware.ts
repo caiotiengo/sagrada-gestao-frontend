@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 
 import { APP_STORE_URL, PLAY_STORE_URL } from '@/constants/stores'
 import { DOMAIN_CONFIG, requestHost, routeRequest } from '@/lib/domain-routing'
+import { MAINTENANCE_HTML, isMaintenanceOn, isOpenDuringMaintenance, maintenanceHeaders } from '@/lib/maintenance'
 import { storeForUserAgent } from '@/lib/store-redirect'
 
 const NOINDEX = 'noindex, nofollow'
@@ -12,6 +13,15 @@ export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl
 
   const decision = routeRequest({ host, pathname, search }, DOMAIN_CONFIG)
+
+  // Manutenção (variável de execução do Cloud Run): 503 em toda página. Redirects
+  // de domínio e 404 de host reservado seguem iguais; o destino é que dá 503.
+  if (
+    isMaintenanceOn(process.env.MAINTENANCE_MODE) &&
+    (decision.type === 'rewrite' || (decision.type === 'next' && !isOpenDuringMaintenance(pathname)))
+  ) {
+    return new NextResponse(MAINTENANCE_HTML, { status: 503, headers: maintenanceHeaders() })
+  }
 
   // /baixar: celular vai direto para a loja (307 no servidor, sem esperar a página).
   // Computador segue para a página com os dois selos.
