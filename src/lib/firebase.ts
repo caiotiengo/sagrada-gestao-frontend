@@ -11,6 +11,7 @@ import {
 import { getFunctions, connectFunctionsEmulator } from 'firebase/functions'
 import { getAnalytics, isSupported } from 'firebase/analytics'
 import type { Analytics } from 'firebase/analytics'
+import { buildApiUrl, parseApiMode } from './api-url'
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -50,13 +51,24 @@ function makeAuth(): Auth {
 
 export const auth = makeAuth()
 /**
- * Região das callables. Padrão us-central1, ao lado do Firestore (nam5): em
+ * Região das callables (só no modo "callables"). Padrão us-central1, ao lado do Firestore (nam5): em
  * southamerica-east1 cada leitura do banco cruzava o continente (~180 ms).
  * O back publica as callables nas duas regiões (o app das lojas ainda usa
  * southamerica-east1). NEXT_PUBLIC_FUNCTIONS_REGION sobrescreve.
  */
 export const FUNCTIONS_REGION = process.env.NEXT_PUBLIC_FUNCTIONS_REGION || 'us-central1'
 export const functions = getFunctions(app, FUNCTIONS_REGION)
+
+/** "single" (padrão): function única `api`. "callables": uma function por ação, como antes. */
+export const API_MODE = parseApiMode(process.env.NEXT_PUBLIC_API_MODE)
+
+/** Endereço de uma ação na function única (produção ou emulador). */
+export function apiUrl(name: string): string {
+  return buildApiUrl(name, {
+    projectId: firebaseConfig.projectId ?? '',
+    emulator: USE_EMULATORS ? { host: EMULATOR_HOST, port: FUNCTIONS_EMULATOR_PORT } : null,
+  })
+}
 
 // Analytics — only in browser (not SSR) and never against emulators
 // (com emuladores os eventos iriam para o measurementId real).

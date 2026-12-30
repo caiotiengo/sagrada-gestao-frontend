@@ -1,6 +1,18 @@
-import { httpsCallable, type HttpsCallableResult } from 'firebase/functions'
-import { functions, auth } from './firebase'
+import {
+  httpsCallable,
+  httpsCallableFromURL,
+  type HttpsCallable,
+  type HttpsCallableResult,
+} from 'firebase/functions'
+import { API_MODE, apiUrl, functions, auth } from './firebase'
 import { trackError } from './analytics'
+
+/** Único ponto do site que escolhe o endereço da chamada (ver api-url.ts). */
+function callableFor<TRequest, TResponse>(name: string): HttpsCallable<TRequest, TResponse> {
+  return API_MODE === 'single'
+    ? httpsCallableFromURL<TRequest, TResponse>(functions, apiUrl(name))
+    : httpsCallable<TRequest, TResponse>(functions, name)
+}
 
 /**
  * Refresh Firebase ID token and retry once when the session expired.
@@ -25,7 +37,7 @@ async function withTokenRefresh<T>(attempt: () => Promise<T>): Promise<T> {
 
 /**
  * Helper to call Firebase Cloud Functions with typed request/response.
- * Wraps httpsCallable with proper typing.
+ * Wraps the Firebase callable with proper typing.
  * Automatically retries once with a fresh token on auth errors.
  */
 export async function callFunction<TRequest, TResponse>(
@@ -33,7 +45,7 @@ export async function callFunction<TRequest, TResponse>(
   data: TRequest
 ): Promise<TResponse> {
   try {
-    const fn = httpsCallable<TRequest, { success: true; data: TResponse }>(functions, name)
+    const fn = callableFor<TRequest, { success: true; data: TResponse }>(name)
     const result = await withTokenRefresh(async () => {
       const r: HttpsCallableResult<{ success: true; data: TResponse }> = await fn(data)
       return r
@@ -58,7 +70,7 @@ export async function callFunctionRaw<TRequest, TResponse>(
   name: string,
   data: TRequest
 ): Promise<TResponse> {
-  const fn = httpsCallable<TRequest, TResponse>(functions, name)
+  const fn = callableFor<TRequest, TResponse>(name)
   const result = await withTokenRefresh(() => fn(data))
   return result.data
 }

@@ -23,6 +23,8 @@ ENV NEXT_PUBLIC_USE_EMULATORS=false
 ENV NEXT_PUBLIC_APP_URL=https://app.sagradagestao.com.br
 ENV NEXT_PUBLIC_BASE_DOMAIN=sagradagestao.com.br
 ENV NEXT_PUBLIC_FUNCTIONS_REGION=us-central1
+# single = todas as chamadas pela function única `api`; callables = uma function por ação (volta rápida)
+ENV NEXT_PUBLIC_API_MODE=single
 
 RUN npm run build
 
